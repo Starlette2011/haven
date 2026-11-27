@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Haven — Your 72-Hour Readiness Plan</title>
+<meta name="description" content="Haven builds a personalized emergency supply list and family plan in under a minute. Free, private, and works offline.">
+<meta name="theme-color" content="#EAE3DE">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>
+  /* Set theme before first paint so there is no flash */
+  (function () {
+    var d = document.documentElement, t;
+    d.classList.add('js');
+    try { t = localStorage.getItem('haven.theme'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    d.dataset.theme = t;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ Shared SVG: icons + watercolor filters ============ -->
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <filter id="wc1" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="wc2" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".6"/>
+    </filter>
+  </defs>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.2V17h16V7.2l-8 5.6-8-5.6ZM5.4 7 12 11.6 18.6 7H5.4Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 4 5v6.2c0 5 3.4 9.4 8 10.8 4.6-1.4 8-5.8 8-10.8V5l-8-3Zm0 2.1 6 2.3v4.8c0 4-2.5 7.6-6 8.8-3.5-1.2-6-4.8-6-8.8V6.4l6-2.3Zm3.3 4.6L11 13l-2.3-2.3-1.4 1.4L11 15.8l5.7-5.7-1.4-1.4Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.6 10 8.2-1.3 1.5-1.2-1V21H4.5v-9.7l-1.2 1L2 10.8l10-8.2Zm0 2.6-5.5 4.5V19H9v-6h6v6h2.5V9.7L12 5.2ZM11 15v4h2v-4h-2Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 3v4.6l3.3 2-1 1.7L11 12.7V7h2Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4v15M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5 10 17 19 7"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7L8 5Z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
+  <!-- hazards -->
+  <symbol id="h-outage" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M13.5 2.5 5 13.5h6.2l-1 8 8.8-11.2h-6.3l.8-7.8Z"/></symbol>
+  <symbol id="h-storm" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8M9.2 4.2 12 6l2.8-1.8M9.2 19.8 12 18l2.8 1.8M4 10.6l2.9 1.4L4 13.4M20 10.6 17.1 12l2.9 1.4"/></symbol>
+  <symbol id="h-hurricane" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M2.5 15.5c2.4 0 2.4-1.8 4.75-1.8S9.6 15.5 12 15.5s2.4-1.8 4.75-1.8 2.35 1.8 4.75 1.8M2.5 20c2.4 0 2.4-1.8 4.75-1.8S9.6 20 12 20s2.4-1.8 4.75-1.8S19.1 20 21.5 20M6.5 10.5a5.5 5.5 0 0 1 11 0M9.5 10.5a2.5 2.5 0 0 1 5 0"/></symbol>
+  <symbol id="h-quake" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2 12.5h3.5l2-5 3 11 3-14 2.5 11 1.5-3H22"/></symbol>
+  <symbol id="h-fire" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 21.5c3.9 0 6.8-2.8 6.8-6.6 0-4.6-3.6-6.9-4.9-11.4-1.7 1.6-2.6 3.6-2.6 5.6-1-.7-1.8-1.9-2-3.4-2.3 2.2-4.1 5.4-4.1 9.2 0 3.8 2.9 6.6 6.8 6.6Zm0 0c-1.7 0-2.9-1.2-2.9-2.8 0-1.8 1.5-2.6 2.3-4.5 1.3 1.3 3.5 2.6 3.5 4.5 0 1.6-1.2 2.8-2.9 2.8Z"/></symbol>
+  <symbol id="h-heat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></symbol>
+  <!-- needs -->
+  <symbol id="n-meds" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-45 12 12)"/><path d="m8.8 8.8 6.4 6.4"/></g></symbol>
+  <symbol id="n-device" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M9 2.5V7M15 2.5V7M6.5 7h11v4a5.5 5.5 0 0 1-11 0V7ZM12 16.5v5"/></symbol>
+  <symbol id="n-mobility" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="3.8" r="1.6"/><path d="M11 7v6.5h5.5l2.8 5.5M11 10h4.5M8 10.6a5.5 5.5 0 1 0 7.6 7.3"/></g></symbol>
+  <symbol id="n-allergy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.8c3.8 0 6.5 3 6.5 7.3 0 5.4-3 11.1-6.5 11.1s-6.5-5.7-6.5-11.1c0-4.3 2.7-7.3 6.5-7.3Z"/><path d="M9.6 8.6h.01M14.2 10.8h.01M10.4 14.2h.01M13.6 17h.01" stroke-width="2.4"/></g></symbol>
+  <symbol id="n-glasses" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="6.3" cy="14.5" r="3.8"/><circle cx="17.7" cy="14.5" r="3.8"/><path d="M10 13.6c1.2-.9 2.8-.9 4 0M2.5 14 4.6 6.5H6.5M21.5 14l-2.1-7.5h-1.9"/></g></symbol>
+  <!-- checklist categories -->
+  <symbol id="c-water" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.8s-6.8 7.4-6.8 12.3a6.8 6.8 0 0 0 13.6 0C18.8 10.2 12 2.8 12 2.8Z"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M8.8 15.2a3.2 3.2 0 0 0 3.2 3.2"/></symbol>
+  <symbol id="c-food" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3 11.5h18a9 9 0 0 1-18 0ZM8.5 8c0-1.8 1.7-2 1.7-4.2M13.5 8c0-1.8 1.7-2 1.7-4.2"/></symbol>
+  <symbol id="c-health" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="6.5" width="17" height="13" rx="1.5"/><path d="M9 6.5V4.5h6v2M12 10v6M9 13h6"/></g></symbol>
+  <symbol id="c-power" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M7 3h10l-2 6.5V21H9V9.5L7 3ZM12 13v3M3.5 5 5 6M20.5 5 19 6"/></symbol>
+  <symbol id="c-warm" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M2.5 20.5 12 4l9.5 16.5h-19ZM12 4v16.5M8.8 20.5 12 15l3.2 5.5"/></symbol>
+  <symbol id="c-risk" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 3.2 2.5 20.5h19L12 3.2ZM12 10v5M12 17.8h.01"/></symbol>
+  <symbol id="c-pets" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 12.5c-3.2 0-5.5 3.6-5.5 5.6 0 1.8 1.8 2.4 5.5 2.4s5.5-.6 5.5-2.4c0-2-2.3-5.6-5.5-5.6Z"/><ellipse cx="5" cy="10" rx="1.8" ry="2.3"/><ellipse cx="19" cy="10" rx="1.8" ry="2.3"/><ellipse cx="9" cy="5.6" rx="1.8" ry="2.4"/><ellipse cx="15" cy="5.6" rx="1.8" ry="2.4"/></g></symbol>
+  <symbol id="c-docs" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 2.5h8.5l4 4v15H6v-19ZM14 2.5v4.5h4.5M9 12h6.5M9 15.5h6.5"/></symbol>
+  <symbol id="brand" viewBox="0 0 96 120"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="48" cy="60" rx="45" ry="57"/><path d="M48 88V46" stroke-linecap="round"/><path d="M48 58c-8-2-14-8-16-16 9 0 15 5 16 16Zm0 0c8-2 14-8 16-16-9 0-15 5-16 16Z"/><path d="M48 74c-9-2-15-8-17-17 10 0 16 6 17 17Zm0 0c9-2 15-8 17-17-10 0-16 6-17 17Z"/><path d="M48 46c-6-3-9-9-8-16 6 3 9 9 8 16Zm0 0c6-3 9-9 8-16-6 3-9 9-8 16Z"/><path d="M30 44c-5 1-9-1-12-5 5-2 9-1 12 5Zm36 0c5 1 9-1 12-5-5-2-9-1-12 5Z"/></g></symbol>
+</svg>
+
+<a class="skip" href="#planner">Skip to the planner</a>
+
+<!-- ============ Top bar ============ -->
+<header class="topbar" id="topbar">
+  <a class="tb-brand" href="#top" aria-label="Haven, back to top">
+    <svg class="tb-mark" aria-hidden="true"><use href="#brand"/></svg><span>Haven</span>
+  </a>
+  <nav class="tb-links" aria-label="Sections">
+    <a href="#planner">Planner</a>
+    <a href="#checklist">Checklist</a>
+    <a href="#plan">Family plan</a>
+    <a href="#why">Why it matters</a>
+  </nav>
+  <div class="tb-actions">
+    <button class="btn line small" data-demo type="button"><svg aria-hidden="true"><use href="#i-play"/></svg>Demo</button>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to night mode">
+      <span class="tt-track" aria-hidden="true">
+        <svg class="tt-sun"><use href="#i-sun"/></svg>
+        <svg class="tt-moon"><use href="#i-moon"/></svg>
+        <span class="tt-knob"></span>
+      </span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ Landing ============ -->
+<section class="landing" id="top" aria-label="Welcome to Haven">
+  <div class="footer-media" aria-hidden="true">
+    <video class="footer-bg" autoplay muted loop playsinline preload="auto"
+      poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4f690bd1-881a-4192-82f2-d714d34c8fb9.png">
+      <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260901_122529_931c22c8-8d2d-47c0-ad51-b97f56a91e42.mp4" type="video/mp4">
+    </video>
+    <img class="footer-still" alt="" loading="lazy" decoding="async"
+      src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4f690bd1-881a-4192-82f2-d714d34c8fb9.png">
+  </div>
+
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="brand">
+        <div class="brand-lockup">
+          <svg class="brand-mark" aria-hidden="true"><use href="#brand"/></svg>
+          <p class="brand-name">Haven</p>
+        </div>
+        <h1 class="brand-blurb">When the lights go out, <em>be the one who&rsquo;s ready.</em></h1>
+        <ul class="contact-list">
+          <li><svg aria-hidden="true"><use href="#i-shield"/></svg><span>Private &mdash; nothing leaves your device</span></li>
+          <li><svg aria-hidden="true"><use href="#i-home"/></svg><span>Installable &amp; works offline</span></li>
+          <li><svg aria-hidden="true"><use href="#i-clock"/></svg><span>A full plan in under a minute</span></li>
+        </ul>
+      </div>
+
+      <nav class="col" aria-label="Your plan">
+        <h2 class="col-title">Your Plan</h2>
+        <ul class="link-list">
+          <li><a href="#planner">Your Household</a></li>
+          <li><a href="#checklist">Supply Checklist</a></li>
+          <li><a href="#runway">Your Runway</a></li>
+          <li><a href="#plan">Family Plan</a></li>
+          <li><a href="#why">Why It Matters</a></li>
+        </ul>
+      </nav>
+
+      <div class="col" role="group" aria-labelledby="hz-title">
+        <h2 class="col-title" id="hz-title">Prepare For</h2>
+        <ul class="link-list hz-list">
+          <li><button type="button" class="hz" data-hazard="outage" aria-pressed="false">Power Outage<svg aria-hidden="true"><use href="#i-check"/></svg></button></li>
+          <li><button type="button" class="hz" data-hazard="storm" aria-pressed="false">Winter Storm<svg aria-hidden="true"><use href="#i-check"/></svg></button></li>
+          <li><button type="button" class="hz" data-hazard="hurricane" aria-pressed="false">Hurricane &amp; Flood<svg aria-hidden="true"><use href="#i-check"/></svg></button></li>
+          <li><button type="button" class="hz" data-hazard="quake" aria-pressed="false">Earthquake<svg aria-hidden="true"><use href="#i-check"/></svg></button></li>
+          <li><button type="button" class="hz" data-hazard="fire" aria-pressed="false">Wildfire<svg aria-hidden="true"><use href="#i-check"/></svg></button></li>
+          <li><button type="button" class="hz" data-hazard="heat" aria-pressed="false">Extreme Heat<svg aria-hidden="true"><use href="#i-check"/></svg></button></li>
+        </ul>
+      </div>
+
+      <nav class="col" aria-label="Tools">
+        <h2 class="col-title">Tools</h2>
+        <ul class="link-list">
+          <li><button type="button" class="lk" data-demo>Watch the Demo</button></li>
+          <li><button type="button" class="lk" data-open-sprig>Ask Sprig</button></li>
+          <li><button type="button" class="lk" data-proxy="#share">Share a Link</button></li>
+          <li><button type="button" class="lk" data-proxy="#ics">Kit Reminder</button></li>
+          <li><button type="button" class="lk" data-proxy="#speak">Read Aloud</button></li>
+        </ul>
+      </nav>
+
+      <div class="newsletter">
+        <h2 class="col-title">Start Here</h2>
+        <p>How many people share your home? Haven sizes your water, food &amp; supplies in a heartbeat.</p>
+        <form class="subscribe" id="quickStart" novalidate>
+          <label class="sr-only" for="qs-n">Number of people in your home</label>
+          <input id="qs-n" type="number" name="people" min="1" max="20" inputmode="numeric" placeholder="People in your home" required>
+          <button type="submit" aria-label="Build my plan"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </form>
+        <p class="qs-note" id="qsNote">Free &middot; No account &middot; No tracking</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="snapshot" aria-live="polite">
+        <span class="snap-ring" id="snapRing" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" pathLength="100"/><circle class="bar" cx="18" cy="18" r="15" pathLength="100"/></svg></span>
+        <span><b id="snapPct">0%</b> ready</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span><b id="snapWater">–</b> gal water</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span><b id="snapMeals">–</b> meals</span>
+      </div>
+      <div class="legal">
+        <button type="button" class="motion-toggle" id="motionToggle" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-pause"/></svg><span>Pause scenery</span>
+        </button>
+        <a href="#planner" class="scroll-cue">Begin your plan<svg aria-hidden="true"><use href="#i-down"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section id="planner" class="planner">
+    <div class="section-head" data-reveal>
+      <span class="sh-num">01</span>
+      <div><h2>Your household</h2><p>Everything updates live as you change it.</p></div>
+    </div>
+
+    <div class="grid">
+      <form id="form" class="card form" autocomplete="off" data-reveal>
+        <div class="counters">
+          <label>Adults<input type="number" name="adults" min="0" max="20"></label>
+          <label>Seniors (65+)<input type="number" name="seniors" min="0" max="20"></label>
+          <label>Children<input type="number" name="kids" min="0" max="20"></label>
+          <label>Infants<input type="number" name="infants" min="0" max="10"></label>
+          <label>Dogs<input type="number" name="dogs" min="0" max="10"></label>
+          <label>Cats<input type="number" name="cats" min="0" max="10"></label>
+        </div>
+
+        <div class="field">
+          <div class="row"><span>Days to prepare for</span><output id="daysOut">3</output></div>
+          <input type="range" name="days" min="3" max="14" aria-label="Days to prepare for">
+          <div class="range-marks" aria-hidden="true"><span>3</span><span>7</span><span>14</span></div>
+          <small>Official guidance starts at 3 days. Two weeks is the gold standard.</small>
+        </div>
+
+        <fieldset>
+          <legend>What could happen where you live?</legend>
+          <div class="chips" data-group="hazards">
+            <label><input type="checkbox" value="outage"><span><svg aria-hidden="true"><use href="#h-outage"/></svg>Power outage</span></label>
+            <label><input type="checkbox" value="storm"><span><svg aria-hidden="true"><use href="#h-storm"/></svg>Winter storm</span></label>
+            <label><input type="checkbox" value="hurricane"><span><svg aria-hidden="true"><use href="#h-hurricane"/></svg>Hurricane / flood</span></label>
+            <label><input type="checkbox" value="quake"><span><svg aria-hidden="true"><use href="#h-quake"/></svg>Earthquake</span></label>
+            <label><input type="checkbox" value="fire"><span><svg aria-hidden="true"><use href="#h-fire"/></svg>Wildfire</span></label>
+            <label><input type="checkbox" value="heat"><span><svg aria-hidden="true"><use href="#h-heat"/></svg>Extreme heat</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Anyone with special needs?</legend>
+          <div class="chips" data-group="needs">
+            <label><input type="checkbox" value="meds"><span><svg aria-hidden="true"><use href="#n-meds"/></svg>Daily medication</span></label>
+            <label><input type="checkbox" value="device"><span><svg aria-hidden="true"><use href="#n-device"/></svg>Medical device needing power</span></label>
+            <label><input type="checkbox" value="mobility"><span><svg aria-hidden="true"><use href="#n-mobility"/></svg>Mobility aid</span></label>
+            <label><input type="checkbox" value="allergy"><span><svg aria-hidden="true"><use href="#n-allergy"/></svg>Food allergies</span></label>
+            <label><input type="checkbox" value="glasses"><span><svg aria-hidden="true"><use href="#n-glasses"/></svg>Glasses / hearing aids</span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <aside class="card summary" aria-live="polite" data-reveal>
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52" pathLength="100"/>
+            <circle class="ring-bar" id="ringBar" cx="60" cy="60" r="52" pathLength="100"/>
+          </svg>
+          <span id="pct">0%</span>
+        </div>
+        <h3>Readiness</h3>
+        <p id="count" class="muted">0 of 0 items ready</p>
+        <div class="stats">
+          <div><b id="statWater">–</b><span>gallons of water</span></div>
+          <div><b id="statMeals">–</b><span>meals of food</span></div>
+        </div>
+        <div class="next">
+          <h4>Do these first</h4>
+          <ol id="next"></ol>
+        </div>
+        <div class="actions">
+          <button class="btn line" id="copy" type="button">Copy list</button>
+          <button class="btn line" id="print" type="button">Print</button>
+          <button class="btn line" id="share" type="button">Share link</button>
+          <button class="btn line" id="ics" type="button">Add reminder</button>
+          <button class="btn line" id="speak" type="button">Read aloud</button>
+          <button class="btn line quiet" id="reset" type="button">Reset</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="card runway" id="runway" data-reveal>
+      <div>
+        <h3>Your runway</h3>
+        <p class="muted">How many days could you last with what you already own?</p>
+      </div>
+      <div class="rin">
+        <label>Water on hand (gallons)<input type="number" id="haveWater" min="0" placeholder="0"></label>
+        <label>Meals on hand<input type="number" id="haveMeals" min="0" placeholder="0"></label>
+      </div>
+      <div class="rout">
+        <b id="runDays">0 days</b>
+        <div class="bar"><i id="runBar"></i></div>
+        <p id="runMsg" class="muted"></p>
+      </div>
+    </div>
+
+    <div class="section-head" id="checklist" data-reveal>
+      <span class="sh-num">02</span>
+      <div><h2>Your checklist</h2><p>Tap items as you gather them. Progress saves automatically.</p></div>
+    </div>
+    <div id="list" class="lists"></div>
+  </section>
+
+  <section id="plan" class="planner">
+    <div class="section-head" data-reveal>
+      <span class="sh-num">03</span>
+      <div><h2>Your family plan</h2><p>Supplies are half the battle. Decide these now, while you&rsquo;re calm.</p></div>
+    </div>
+    <form id="planForm" class="card plan" autocomplete="off" data-reveal>
+      <label>Out-of-area contact<small>Texts and calls often work when local lines are jammed.</small>
+        <input name="contact" placeholder="Name and phone number"></label>
+      <label>Meeting spot near home<small>Somewhere you can reach on foot if you must leave fast.</small>
+        <input name="meet1" placeholder="e.g. the park across the street"></label>
+      <label>Meeting spot outside your neighborhood
+        <input name="meet2" placeholder="e.g. library on 5th Ave"></label>
+      <label>Evacuation route &amp; where you&rsquo;d go
+        <textarea name="route" rows="3" placeholder="Primary route, backup route, destination"></textarea></label>
+      <label>Medical info &amp; allergies
+        <textarea name="medical" rows="3" placeholder="Medications, doses, doctors, allergies"></textarea></label>
+      <label>Utilities
+        <textarea name="utilities" rows="3" placeholder="Where the water, gas, and electric shutoffs are"></textarea></label>
+    </form>
+  </section>
+
+  <section id="why" class="why">
+    <div class="section-head" data-reveal>
+      <span class="sh-num">04</span>
+      <div><h2>Why this matters</h2></div>
+    </div>
+    <div class="cols">
+      <article class="card" data-reveal>
+        <svg class="why-ic" aria-hidden="true"><use href="#c-risk"/></svg>
+        <h3>Most households aren&rsquo;t ready.</h3>
+        <p>Disasters are getting more frequent and more costly, yet surveys consistently find that a large share of people have no emergency kit and no written plan. The first 72 hours are when help is hardest to reach.</p>
+      </article>
+      <article class="card" data-reveal>
+        <svg class="why-ic" aria-hidden="true"><use href="#c-docs"/></svg>
+        <h3>Checklists are generic.</h3>
+        <p>&ldquo;Store water&rdquo; doesn&rsquo;t tell a family of five with an infant and a dog how much. Haven turns standard guidance into exact numbers for your household and your local risks.</p>
+      </article>
+      <article class="card" data-reveal>
+        <svg class="why-ic" aria-hidden="true"><use href="#i-shield"/></svg>
+        <h3>Privacy by design.</h3>
+        <p>No sign-ups, no servers, no tracking. Everything is stored in your browser, and Haven works offline once loaded &mdash; exactly when you&rsquo;ll need it.</p>
+      </article>
+    </div>
+    <p class="fine">Haven follows widely published guidance from FEMA and the Red Cross (for example, about one gallon of water per person per day). It is a planning aid, not a substitute for local emergency instructions. In an emergency, call your local emergency number.</p>
+  </section>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="site-foot">
+  <svg class="ridge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 90V62l70-18 55 12 80-34 60 20 48-8 92 30 70-26 64 14 90-40 70 28 55-6 85 30 66-22 72 16 88-38 64 26 60-8 80 28 62-18 50 8 59-10V90Z"/>
+    <path class="ridge-line" d="M0 62l70-18 55 12 80-34 60 20 48-8 92 30 70-26 64 14 90-40 70 28 55-6 85 30 66-22 72 16 88-38 64 26 60-8 80 28 62-18 50 8 59-10"/>
+  </svg>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <div class="brand-lockup small">
+        <svg class="brand-mark" aria-hidden="true"><use href="#brand"/></svg>
+        <p class="brand-name">Haven</p>
+      </div>
+      <p>A calm, personal 72-hour readiness plan. Free, private, and ready when the internet isn&rsquo;t.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#planner">Planner</a>
+      <a href="#checklist">Checklist</a>
+      <a href="#plan">Family plan</a>
+      <a href="#why">Why it matters</a>
+    </nav>
+    <div class="foot-bottom">
+      <a class="gh" href="https://github.com/starlette2011/Haven" aria-label="Haven on GitHub" rel="noopener"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
+      <nav class="legal" aria-label="Legal">
+        <button type="button" data-info="disclaimer">Disclaimer</button>
+        <button type="button" data-info="privacy">Privacy Notice</button>
+        <button type="button" data-info="ai">AI Disclosure</button>
+      </nav>
+      <p class="credit">Built for IceHacks 2026</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="info" id="infoDialog" aria-labelledby="infoTitle">
+  <form method="dialog">
+    <h2 id="infoTitle"></h2>
+    <div id="infoBody"></div>
+    <button class="btn" value="close">Close</button>
+  </form>
+</dialog>
+
+<!-- ============ Sprig: watercolor helper ============ -->
+<div class="sprig" id="sprig">
+  <div class="sprig-bubble" id="sprigBubble" hidden>
+    <p id="sprigBubbleText"></p>
+    <button type="button" class="sb-close" id="sprigBubbleClose" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <section class="sprig-panel" id="sprigPanel" role="dialog" aria-modal="false" aria-labelledby="sprigTitle" hidden>
+    <header class="sp-head">
+      <span class="sp-avatar" id="sprigAvatar" aria-hidden="true"></span>
+      <div>
+        <h2 id="sprigTitle">Sprig</h2>
+        <p>On-device helper &middot; nothing leaves your browser</p>
+      </div>
+      <button type="button" class="sp-close" id="sprigClose" aria-label="Close Sprig">&times;</button>
+    </header>
+    <div class="sp-log" id="sprigLog" role="log" aria-live="polite"></div>
+    <div class="sp-chips" id="sprigChips"></div>
+    <form class="subscribe sp-form" id="sprigForm">
+      <label class="sr-only" for="sprigInput">Message Sprig</label>
+      <input id="sprigInput" autocomplete="off" placeholder="Ask about water, hazards, your plan…" maxlength="300">
+      <button type="submit" aria-label="Send"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </form>
+  </section>
+
+  <button type="button" class="sprig-btn" id="sprigBtn" aria-label="Ask Sprig, Haven&rsquo;s helper" aria-expanded="false" aria-controls="sprigPanel">
+    <svg class="sprig-art" viewBox="0 0 120 120" aria-hidden="true">
+      <ellipse class="sp-shadow" cx="60" cy="113" rx="25" ry="4"/>
+      <g class="sp-bob">
+        <g class="sp-sprout">
+          <path class="sp-stem" d="M60 42c0-8 1-14 3.5-20"/>
+          <path class="sp-leaf l" d="M62 28c-10 .5-16.5-5-18-14 10-.5 16.5 5 18 14Z" filter="url(#wc2)"/>
+          <path class="sp-leaf r" d="M63.5 23c7-2.5 11.5-8 11.5-15.5-7.5 1.5-11.5 7.5-11.5 15.5Z" filter="url(#wc2)"/>
+        </g>
+        <path class="sp-wash a" d="M60 39c21 0 36 15 36 35 0 19-15 32-36 32S24 93 24 74c0-20 15-35 36-35Z" filter="url(#wc1)"/>
+        <ellipse class="sp-wash b" cx="67" cy="86" rx="25" ry="16" filter="url(#wc2)"/>
+        <ellipse class="sp-hi" cx="46" cy="56" rx="11" ry="7" filter="url(#wc2)"/>
+        <path class="sp-edge" d="M60 39c21 0 36 15 36 35 0 19-15 32-36 32S24 93 24 74c0-20 15-35 36-35Z" filter="url(#wc1)"/>
+        <ellipse class="sp-cheek" cx="40" cy="81" rx="7" ry="4.5" filter="url(#wc2)"/>
+        <ellipse class="sp-cheek" cx="80" cy="81" rx="7" ry="4.5" filter="url(#wc2)"/>
+        <g class="sp-eyes">
+          <g class="sp-eye"><ellipse cx="48" cy="71" rx="4.3" ry="5.6"/><circle class="sp-glint" cx="49.6" cy="68.8" r="1.4"/></g>
+          <g class="sp-eye"><ellipse cx="72" cy="71" rx="4.3" ry="5.6"/><circle class="sp-glint" cx="73.6" cy="68.8" r="1.4"/></g>
+        </g>
+        <path class="sp-mouth" d="M55 82c3 3.6 7 3.6 10 0"/>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<div id="demoBar" hidden role="status" aria-live="polite">
+  <span id="demoStep"></span>
+  <p id="demoCap"></p>
+  <button class="btn line small" id="demoStop" type="button">Stop demo &times;</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+<script src="ui.js"></script>
+<script src="assistant.js"></script>
+</body>
+</html>

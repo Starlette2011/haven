@@ -1,0 +1,9 @@
+{
+  "name": "Haven — 72-Hour Readiness Planner",
+  "short_name": "Haven",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EAE3DE",
+  "theme_color": "#175A67",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
